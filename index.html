@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>反转编剧室 · 短剧创意</title>
+<style>
+  :root {
+    --bg: #140c18;
+    --card: #241628;
+    --ink: #f6efe6;
+    --muted: #cbb8a4;
+    --gold: #f0b429;
+    --rose: #ff5d73;
+    --teal: #3dceb0;
+    --line: rgba(255,255,255,.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 10% -10%, #5a2040 0%, transparent 55%),
+      radial-gradient(700px 380px at 110% 0%, #1d3a4a 0%, transparent 50%),
+      var(--bg);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 64px; }
+  header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; }
+  h1 { margin: 0; font-size: 32px; letter-spacing: .04em; }
+  h1 span { color: var(--gold); }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0; }
+  .stat {
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .stat b { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .bar { height: 6px; border-radius: 99px; background: #3a2a36; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, var(--rose), var(--gold)); }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.04), transparent 40%), var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.28);
+  }
+  .tag { display: inline-block; font-size: 12px; letter-spacing: .12em; color: var(--gold); margin-bottom: 8px; }
+  .scene { font-size: 18px; line-height: 1.65; margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .choices { display: grid; gap: 10px; }
+  button.choice, button.primary, button.ghost {
+    font: inherit; color: inherit; cursor: pointer; border-radius: 14px;
+  }
+  button.choice {
+    text-align: left;
+    background: rgba(0,0,0,.22);
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  button.choice:hover { transform: translateY(-1px); border-color: var(--gold); }
+  button.choice small { display: block; color: var(--teal); margin-top: 4px; font-size: 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button.primary {
+    background: linear-gradient(90deg, #ff5d73, #f0b429);
+    color: #1a0d10; border: 0; padding: 12px 18px; font-weight: 700;
+  }
+  button.ghost { background: transparent; border: 1px solid var(--line); padding: 12px 16px; }
+  .log { margin-top: 16px; }
+  .beat {
+    border-left: 3px solid var(--rose);
+    padding: 8px 12px;
+    margin: 8px 0;
+    background: rgba(0,0,0,.18);
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .ending { font-size: 22px; margin: 0 0 8px; }
+  .score { font-size: 42px; margin: 8px 0; color: var(--gold); }
+  footer { margin-top: 22px; color: #8d7b70; font-size: 12px; }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>反转<span>编剧室</span></h1>
+      <p class="sub">五拍成片：钩子、冲突、反转、打脸、金句。把一部短剧写成能上热榜的样子。</p>
+    </div>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="stage"></div>
+  <div class="log" id="log"></div>
+  <footer>纯前端小游戏 · 本地打开 index.html 即可 · 不联网、不收集数据</footer>
+</div>
+<script>
+const STATS = [
+  ["hook", "钩子"],
+  ["logic", "逻辑"],
+  ["heat", "热度"],
+  ["twist", "反转"]
+];
+
+const PREMISES = [
+  { title: "豪门假千金", hook: "订婚宴上，真千金拎着出生证明推门而入。", cast: "假千金林晚 / 真千金苏念 / 未婚夫顾承" },
+  { title: "闪婚大佬", hook: "她为躲债闪婚，对方竟是把她公司买下的人。", cast: "设计师乔麦 / 隐藏身份的周宴" },
+  { title: "重生打脸", hook: "她死在产房，再睁眼回到被渣男换掉体检单的那天。", cast: "重生女主沈清 / 渣男陆泽 / 白月光" },
+  { title: "替嫁团宠", hook: "她替姐姐嫁进将军府，洞房夜夫君把灯吹灭说：我知道你不是她。", cast: "替嫁阿宁 / 将军裴昭" }
+];
+
+const BEATS = [
+  {
+    name: "第一拍 · 三秒钩子",
+    ask: "开场必须让人停下滑。你把镜头给谁？",
+    options: [
+      { t: "特写出生证明拍在红酒上，全场安静", d: { hook: 18, twist: 8, heat: 10, logic: 4 }, line: "证明书角沾着酒，名字和席卡对不上。" },
+      { t: "先拍女主哭戏三十秒，再解释身世", d: { hook: 4, logic: 10, heat: 2, twist: 2 }, line: "情绪有了，可观众已经划走。" },
+      { t: "男主当众下跪，字幕打出「她不是我要娶的人」", d: { hook: 16, heat: 14, twist: 6, logic: 2 }, line: "下跪只要一秒，评论区已经开撕。" }
+    ]
+  },
+  {
+    name: "第二拍 · 人设冲突",
+    ask: "矛盾要具体。这一场让谁先露破绽？",
+    options: [
+      { t: "假千金/渣方用旧昵称叫错人，自己慌了", d: { logic: 14, twist: 8, hook: 6, heat: 6 }, line: "称呼一出口，在场的人都听懂了。" },
+      { t: "女主金手指全开，当场查户口办离婚", d: { heat: 8, hook: 4, logic: -6, twist: 2 }, line: "爽是爽，可像开了挂。" },
+      { t: "男主沉默把外套披给错的人，真相反而被拍到", d: { twist: 12, logic: 8, heat: 10, hook: 6 }, line: "一件外套比十句台词更像证据。" }
+    ]
+  },
+  {
+    name: "第三拍 · 中段反转",
+    ask: "观众以为站队结束了。你翻哪张底牌？",
+    options: [
+      { t: "「白月光」其实是女主安插的证人", d: { twist: 18, logic: 8, heat: 12, hook: 6 }, line: "她笑着把录音笔放上桌。" },
+      { t: "男主也重生了，两人目标相反", d: { twist: 16, heat: 14, logic: 4, hook: 8 }, line: "他看她的眼神，像在看另一个时空的自己。" },
+      { t: "再加一个失散多年的哥哥来撑场", d: { heat: 4, logic: -8, twist: 2, hook: 2 }, line: "亲戚一多，主线就散了。" }
+    ]
+  },
+  {
+    name: "第四拍 · 高潮打脸",
+    ask: "打脸要让对方亲口认。你怎么收网？",
+    options: [
+      { t: "当众播放对方自己的语音，一句不剪", d: { heat: 16, logic: 12, hook: 8, twist: 6 }, line: "喇叭里放的是他们自己的声音。" },
+      { t: "女主扇耳光后直接大结局", d: { heat: 6, hook: 4, logic: -4, twist: -2 }, line: "巴掌响了，因果没写完。" },
+      { t: "让反派先得意，再被自己的合同条款反噬", d: { logic: 16, twist: 12, heat: 10, hook: 6 }, line: "他签过的字，成了最后一刀。" }
+    ]
+  },
+  {
+    name: "第五拍 · 结局金句",
+    ask: "最后一句决定能不能被截图传播。",
+    options: [
+      { t: "「你抢走的名字，还不起我丢掉的那些年。」", d: { hook: 10, heat: 14, twist: 6, logic: 8 }, line: "金句落在名字上，角色弧光还在。" },
+      { t: "「从此过上了幸福生活。」字幕完", d: { logic: 2, heat: -4, hook: -2, twist: -4 }, line: "像说明书，没有余味。" },
+      { t: "男主只回四个字：「轮到我了。」黑屏", d: { twist: 14, heat: 12, hook: 12, logic: 4 }, line: "黑屏之后，评论区替你写了第二季。" }
+    ]
+  }
+];
+
+const state = { premise: null, step: 0, stats: { hook: 20, logic: 20, heat: 20, twist: 20 }, script: [] };
+
+function clamp(n) { return Math.max(0, Math.min(100, n)); }
+
+function renderStats() {
+  document.getElementById("stats").innerHTML = STATS.map(([k, name]) => {
+    const v = state.stats[k];
+    return `<div class="stat"><b>${name} ${v}</b><div class="bar"><i style="width:${v}%"></i></div></div>`;
+  }).join("");
+}
+
+function renderLog() {
+  document.getElementById("log").innerHTML = state.script.map((s, i) =>
+    `<div class="beat"><b>第${i + 1}拍</b>　${s}</div>`).join("");
+}
+
+function start() {
+  state.premise = PREMISES[Math.floor(Math.random() * PREMISES.length)];
+  state.step = 0;
+  state.stats = { hook: 22, logic: 22, heat: 18, twist: 18 };
+  state.script = [];
+  renderStats();
+  renderLog();
+  showBeat();
+}
+
+function showBeat() {
+  const b = BEATS[state.step];
+  const p = state.premise;
+  document.getElementById("stage").innerHTML = `
+    <div class="tag">${p.title} · ${b.name}</div>
+    <p class="scene">${p.hook}</p>
+    <p class="hint">卡司：${p.cast}<br>${b.ask}</p>
+    <div class="choices">
+      ${b.options.map((o, i) => `<button class="choice" data-i="${i}">${o.t}<small>写入剧本</small></button>`).join("")}
+    </div>`;
+  document.querySelectorAll("button.choice").forEach(btn => {
+    btn.onclick = () => pick(Number(btn.dataset.i));
+  });
+}
+
+function pick(i) {
+  const opt = BEATS[state.step].options[i];
+  Object.keys(opt.d).forEach(k => { state.stats[k] = clamp(state.stats[k] + opt.d[k]); });
+  state.script.push(opt.t + " — " + opt.line);
+  state.step += 1;
+  renderStats();
+  renderLog();
+  if (state.step >= BEATS.length) ending();
+  else showBeat();
+}
+
+function ending() {
+  const s = state.stats;
+  const total = s.hook + s.logic + s.heat + s.twist;
+  let title, blurb;
+  if (s.logic < 25) {
+    title = "过审失败 · 逻辑崩盘";
+    blurb = "反转很响，因果接不上。平台提示：请补动机再投。";
+  } else if (total >= 280 && s.twist >= 60) {
+    title = "爆款 · 全网在等第二季";
+    blurb = "钩子、反转和金句咬合。评论区已经替你写完番外。";
+  } else if (s.heat >= 70) {
+    title = "热榜停留十二小时";
+    blurb = "讨论度够了，有人说「爽」，也有人说「再圆一点就封神」。";
+  } else if (s.hook >= 60) {
+    title = "开场留住了人";
+    blurb = "前三秒合格，中后段还可以更狠一点。";
+  } else {
+    title = "库存片 · 明天再改一版";
+    blurb = "能看完，但缺少会被截图的那一句。";
+  }
+  document.getElementById("stage").innerHTML = `
+    <div class="tag">成片评估 · ${state.premise.title}</div>
+    <p class="ending">${title}</p>
+    <div class="score">${total}</div>
+    <p class="hint">综合分 = 钩子 + 逻辑 + 热度 + 反转（满分 400）</p>
+    <p class="scene">${blurb}</p>
+    <div class="row">
+      <button class="primary" id="again">再写一部</button>
+      <button class="ghost" id="copy">复制剧本</button>
+    </div>`;
+  document.getElementById("again").onclick = start;
+  document.getElementById("copy").onclick = async () => {
+    const text = [`《${state.premise.title}》`, state.premise.hook, ...state.script, "", `${title}（${total}分）`, blurb].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      document.getElementById("copy").textContent = "已复制";
+    } catch (e) {
+      document.getElementById("copy").textContent = "复制失败，请手动选择";
+    }
+  };
+}
+
+document.getElementById("stage").innerHTML = `
+  <div class="tag">开机</div>
+  <p class="scene">你是平台签约编剧。五个节拍之内，交一部能让人看到大结局的短剧。</p>
+  <p class="hint">每次选择会改写钩子、逻辑、热度、反转。逻辑太低会直接过不了审。</p>
+  <div class="row"><button class="primary" id="go">进入编剧室</button></div>`;
+document.getElementById("go").onclick = start;
+renderStats();
+</script>
+</body>
+</html>
